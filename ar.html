@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f5f1ea" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2357b7cf'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffffff'/%3E%3C/svg%3E"
+    />
+    <title>初音粘土 · 桌面扫图 WebAR</title>
+    <script type="module" crossorigin src="./assets/ar-BccS2fCV.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-three-DpBzaHk3.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-mindar-BYZvik-a.js">
+    <link rel="stylesheet" crossorigin href="./assets/ar-DHLEbo6B.css">
+  </head>
+  <body>
+    <!-- Fullscreen MindAR Camera + Three.js WebGL Stage -->
+    <div id="ar-container" aria-label="AR 实景画布"></div>
+
+    <!-- Camera Shutter Flash Feedback -->
+    <div id="shutter-flash" aria-hidden="true"></div>
+
+    <!-- Launch Screen (User gesture required by mobile browsers to open camera) -->
+    <main id="launch-screen" class="launch-screen">
+      <!-- Top-left Return to 3D Showcase Navigation -->
+      <nav class="launch-nav" aria-label="页面导航">
+        <a id="btn-back-showcase" class="btn-back-showcase" href="./">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          <span>返回 3D 展柜</span>
+        </a>
+      </nav>
+
+      <div class="launch-main">
+        <div id="wechat-banner" class="wechat-banner hidden" role="alert">
+          <span>检测到微信内置浏览器：请点击右上角 <strong>···</strong> 选择「在默认浏览器中打开」以正常调用摄像头</span>
+        </div>
+
+        <section class="launch-card">
+          <div class="launch-badge">
+            <span class="badge-dot"></span>
+            <span>WebAR 扫图展示 · 无需谷歌服务 / ARCore</span>
+          </div>
+
+          <div class="hero-visual">
+            <button
+              id="btn-thumb-card"
+              class="hero-card-btn"
+              type="button"
+              title="点击放大预览识别卡"
+              aria-label="放大预览桌面 AR 识别卡"
+            >
+              <img
+                src="./ar_card.png"
+                alt="桌面 AR 识别卡预览"
+                class="hero-card-thumb"
+                width="128"
+                height="128"
+              />
+            </button>
+            <div class="hero-copy">
+              <h1>Q 版初音粘土<br />桌面立体 AR</h1>
+              <p>对准识别卡即可在现实桌面上召唤哑光粘土摆件，支持缩放、旋转与实景合拍。</p>
+            </div>
+          </div>
+
+          <ol class="step-strip">
+            <li>
+              <span class="step-num">1</span>
+              <span>平放识别卡</span>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <span>开启摄像头</span>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <span>扫卡呈现摆件</span>
+            </li>
+          </ol>
+
+          <button id="btn-start-ar" class="btn-primary" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <span id="btn-start-label">开启 AR 体验</span>
+          </button>
+
+          <!-- Recognition Card Preview & Direct Download Entry -->
+          <div class="card-action-row" role="group" aria-label="识别卡获取">
+            <a
+              id="btn-open-card"
+              class="btn-card-action btn-card-preview"
+              href="./ar_card.png"
+              target="_blank"
+              rel="noopener"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span>查看识别卡</span>
+            </a>
+            <a
+              id="btn-download-card"
+              class="btn-card-action btn-card-download"
+              href="./ar_card.png"
+              download="ar_card.png"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>下载识别卡</span>
+            </a>
+          </div>
+
+          <p class="wechat-hint">
+            如在微信内打不开摄像头，请点右上角用系统浏览器打开
+          </p>
+
+          <div id="launch-status" class="launch-status hidden" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="launch-status-text">正在初始化 AR 引擎...</span>
+          </div>
+
+          <div id="launch-error" class="launch-error hidden" role="alert"></div>
+
+          <div class="launch-footer">
+            <span class="footer-note">识别图：ar_card.png</span>
+            <span id="preload-pill" class="preload-pill">模型准备中...</span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Active AR Top Status Bar -->
+    <header id="ar-topbar" class="ar-topbar hidden">
+      <div class="topbar-row">
+        <a id="btn-hud-back" class="btn-glass-sm btn-back-hud" href="./" title="返回 3D 展柜">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          <span>返回 3D 展柜</span>
+        </a>
+        <div class="topbar-actions">
+          <button id="btn-hud-card" class="btn-glass-sm" type="button" title="查看识别卡">
+            识别卡
+          </button>
+          <button id="btn-exit-ar" class="btn-glass-sm" type="button" title="退出 AR">
+            退出
+          </button>
+        </div>
+      </div>
+      <div id="tracking-pill" class="tracking-pill">
+        <span class="status-dot"></span>
+        <span id="tracking-pill-text">正在扫描桌面识别卡</span>
+      </div>
+    </header>
+
+    <!-- Center Scanning Guide Viewfinder (auto-hides once target card is found) -->
+    <div id="scan-guide" class="scan-guide hidden" aria-hidden="true">
+      <div class="scan-frame">
+        <span class="corner corner-tl"></span>
+        <span class="corner corner-tr"></span>
+        <span class="corner corner-bl"></span>
+        <span class="corner corner-br"></span>
+        <div class="scan-beam"></div>
+      </div>
+      <div class="scan-prompt">请对准桌面识别卡</div>
+      <div class="scan-sub">保持卡片平放、光线柔和，将底部「此边朝向自己」</div>
+    </div>
+
+    <!-- Bottom Lightweight AR Control Bar (visible after entering AR) -->
+    <section id="ar-controls" class="ar-controls hidden" aria-label="AR 摆件控制条">
+      <div class="controls-row controls-row-rotate">
+        <label class="rotate-label" for="rotation-slider">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+          <span id="rotation-value">0°</span>
+        </label>
+        <input
+          id="rotation-slider"
+          class="rotation-slider"
+          type="range"
+          min="-180"
+          max="180"
+          step="1"
+          value="0"
+          aria-label="水平旋转角度"
+        />
+        <button id="btn-auto-rotate" class="btn-toggle" type="button" aria-pressed="false">
+          <span class="toggle-dot"></span>
+          <span>自动慢转</span>
+        </button>
+      </div>
+
+      <div class="controls-row controls-row-main">
+        <div class="scale-group" role="group" aria-label="缩放调节">
+          <button id="btn-scale-down" class="btn-scale" type="button" aria-label="缩小摆件">−</button>
+          <button id="btn-scale-reset" class="scale-readout" type="button" title="点击重置为默认大小">
+            <span id="scale-value">100%</span>
+          </button>
+          <button id="btn-scale-up" class="btn-scale" type="button" aria-label="放大摆件">+</button>
+        </div>
+
+        <button id="btn-capture" class="btn-capture" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span>拍照留念</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Photo Preview & Save Fallback Modal (essential for domestic Android browsers) -->
+    <div id="photo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="拍照结果">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>AR 合拍留念</h2>
+          <button id="btn-close-photo" class="btn-modal-close" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-media-wrap">
+          <img id="photo-preview-img" src="" alt="AR 拍照合成预览" />
+        </div>
+        <p class="modal-tip">已自动触发下载；如部分手机浏览器未保存，可<strong>长按上方图片</strong>保存至相册。</p>
+        <div class="modal-actions">
+          <a id="btn-download-photo" class="btn-modal-primary" href="#" download="miku-clay-ar.jpg">重新下载图片</a>
+          <button id="btn-retake-photo" class="btn-modal-secondary" type="button">继续拍一张</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recognition Card Preview / Print Modal -->
+    <div id="card-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="桌面识别卡">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>桌面识别卡（ar_card.png）</h2>
+          <button id="btn-close-card" class="btn-modal-close" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-media-wrap card-media-wrap">
+          <img src="./ar_card.png" alt="初音粘土桌面 AR 识别卡" />
+        </div>
+        <p class="modal-tip">
+          可直接打印平放在桌面，或用电脑/另一台设备屏幕打开后，再用手机开启 AR 扫描。
+        </p>
+        <div class="modal-actions">
+          <a class="btn-modal-primary" href="./ar_card.png" download="miku_ar_card.png">保存识别卡图片</a>
+          <button id="btn-close-card-footer" class="btn-modal-secondary" type="button">返回</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  </body>
+</html>
